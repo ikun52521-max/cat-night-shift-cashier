@@ -13,6 +13,12 @@ import shutil
 def main() -> None:
     here = os.path.dirname(os.path.abspath(__file__))
     source = os.path.join(here, "entry.jpg")
+    with open(source, "rb") as fh:
+        header = fh.read(2)
+    if header != b"\xff\xd8":
+        raise ValueError("entry.jpg is not a JPEG")
+    if os.path.getsize(source) > 1_048_576:
+        raise ValueError("entry.jpg exceeds the 1 MiB gate")
     os.makedirs("/output", exist_ok=True)
     shutil.copyfile(source, "/output/entry.png")
 
